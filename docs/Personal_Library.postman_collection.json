@@ -1,0 +1,227 @@
+{
+  "info": {
+    "name": "Personal Library API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "bookId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Add a book",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/books/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "books",
+            ""
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"1984\",\n  \"author\": \"George Orwell\",\n  \"year\": 1949\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code\", () => pm.response.to.have.status(201));",
+              "const reply = pm.response.json();",
+              "pm.collectionVariables.set(\"bookId\", reply.id); pm.test(\"Book created\", () => pm.expect(reply.title).to.equal(\"1984\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List books",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/books/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "books",
+            ""
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code\", () => pm.response.to.have.status(200));",
+              "const reply = pm.response.json();",
+              "pm.test(\"Includes the new book\", () => pm.expect(reply.map(b => b.id)).to.include(Number(pm.collectionVariables.get(\"bookId\"))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get one book",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/books/{{bookId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "books",
+            "{{bookId}}"
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code\", () => pm.response.to.have.status(200));",
+              "const reply = pm.response.json();",
+              "pm.test(\"Found Orwell\", () => pm.expect(reply.author).to.equal(\"George Orwell\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update a book",
+      "request": {
+        "method": "PUT",
+        "url": {
+          "raw": "{{baseUrl}}/books/{{bookId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "books",
+            "{{bookId}}"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"1984\",\n  \"author\": \"George Orwell\",\n  \"year\": 1950\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code\", () => pm.response.to.have.status(200));",
+              "const reply = pm.response.json();",
+              "pm.test(\"Year updated\", () => pm.expect(reply.year).to.equal(1950));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search by author",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/books/author/orWeLL",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "books",
+            "author",
+            "orWeLL"
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code\", () => pm.response.to.have.status(200));",
+              "const reply = pm.response.json();",
+              "pm.test(\"Matched mixed case\", () => pm.expect(reply.map(b => b.id)).to.include(Number(pm.collectionVariables.get(\"bookId\"))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete a book",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "{{baseUrl}}/books/{{bookId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "books",
+            "{{bookId}}"
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code\", () => pm.response.to.have.status(200));",
+              "const reply = pm.response.json();",
+              "pm.test(\"Book deleted\", () => pm.expect(reply.message).to.equal(\"Book deleted\"));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
